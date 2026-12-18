@@ -99,7 +99,7 @@
 
   /* ---------- sound: enthusiastic narration + generated background music (no audio files) ---------- */
   var AU = (function () {
-    var started = false, ctx, master, lp, timer, step = 0, speaking = false, voice = null, queue = 0, style = 'calm', KEY = 'sl-demo-snd';
+    var started = false, ctx, master, lp, timer, step = 0, speaking = false, voice = null, queue = 0, style = 'calm', KEY = 'sl-demo-snd', sayId = 0, speakUntil = 0, pausedAt = 0;
     var synth = window.speechSynthesis;
     function isOn() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
     function setOn(v) { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) {} }
@@ -119,7 +119,7 @@
     }
     function cfg() { return { r: 1 }; }
     function say_(t) { var x = window.__slVoice ? window.__slVoice.speakable(t) : t; return x.replace(/résumé/g, 'resume').replace(/\bresume\b/gi, 'résumé').replace(/PromptCraft/g, 'Prompt Craft'); }
-    function duck(on) { if (master) master.gain.setTargetAtTime(on ? 0.4 : 1, ctx.currentTime, 0.4); if (hatBus) hatBus.gain.setTargetAtTime(on ? 0.4 : 1, ctx.currentTime, 0.4); }
+    function duck(on) { if (master) master.gain.setTargetAtTime(on ? 0.22 : 1, ctx.currentTime, 0.25); if (hatBus) hatBus.gain.setTargetAtTime(on ? 0.22 : 1, ctx.currentTime, 0.25); }
     /* ----- music: three little generators, all quiet ----- */
     function tone(f, t, dur, type, vol, dest) {
       var o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f;
@@ -175,7 +175,7 @@
         tone(c[0] / 2, t, 0.5, 'triangle', 0.09); tone(c[0] / 2 * 1.5, t + 1.2, 0.5, 'triangle', 0.07);
         for (j = 0; j < 8; j++) {
           k = PENTA[(step * 3 + j * (j % 2 ? 2 : 1)) % PENTA.length];
-          tone(k, t + j * 0.3, 0.55, 'sine', 0.06); tone(k * 2, t + j * 0.3, 0.25, 'sine', 0.018);
+          tone(k, t + j * 0.3, 0.55, 'sine', 0.05); if (j % 2 === 0) tone(k * 2, t + j * 0.3, 0.2, 'sine', 0.008);
         }
       }
       step++;
@@ -184,7 +184,7 @@
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC || ctx) return; style = CHORDS[st] ? st : 'calm'; step = 0;
       try {
         ctx = new AC(); master = ctx.createGain(); master.gain.value = 0;
-        lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = style === 'calm' ? 1500 : style === 'lounge' ? 2600 : 3200;
+        lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = style === 'calm' ? 1500 : style === 'lounge' ? 2600 : style === 'kids' ? 2200 : 3200;
         var out = ctx.createGain(); out.gain.value = style === 'kids' ? 0.8 : 1; master.connect(lp); lp.connect(out); out.connect(ctx.destination); hatBus = ctx.createGain(); hatBus.gain.value = 0; hatBus.connect(out); hatBus.gain.setTargetAtTime(1, ctx.currentTime, 1.2);
         master.gain.setTargetAtTime(1, ctx.currentTime, 1.2); bar(); timer = setInterval(bar, CYCLE[style]);
       } catch (e) { ctx = null; }
@@ -194,7 +194,7 @@
       if (ctx) { var c = ctx; try { master.gain.setTargetAtTime(0, c.currentTime, 0.2); if (hatBus) hatBus.gain.setTargetAtTime(0, c.currentTime, 0.2); } catch (e) {} setTimeout(function () { try { c.close(); } catch (e) {} }, 700); }
       ctx = null; master = null; hatBus = null; noiseBuf = null;
     }
-    function cancelSpeech() { speaking = false; queue = 0; if (synth) try { synth.cancel(); } catch (e) {} }
+    function cancelSpeech() { sayId++; speaking = false; queue = 0; pausedAt = 0; if (synth) try { synth.cancel(); } catch (e) {} }
     return {
       isOn: isOn,
       start: function (st) { if (isOn()) startMusic(st); },
@@ -202,31 +202,39 @@
       toggle: function (st) { var v = !isOn(); setOn(v); if (v) startMusic(st); else { stopMusic(); cancelSpeech(); } return v; },
       note: function () { return pick().note || ''; },
       resetVoice: function () { voice = null; },
-      /* speak sentence by sentence with a lively, upbeat delivery */
+      /* speak each step in a few long, smooth pieces (one steady pitch) so the voice never stutters between sentences */
       say: function (txt, rate) {
         if (!synth || !isOn()) return; cancelSpeech();
         if (ctx && ctx.state === 'suspended') ctx.resume();
-        var p = pick(); voice = p.v; var r0 = (cfg().r || 1) * (rate || 1);
-        var parts = say_(txt).match(/[^.!?]+[.!?]*/g) || [txt];
-        parts = parts.map(function (x) { return x.trim(); }).filter(Boolean);
-        speaking = true; started = false; queue = parts.length; duck(true);
-        setTimeout(function () { if (!started) { speaking = false; queue = 0; duck(false); } }, 2500);
+        var p = pick(); voice = p.v; var r0 = Math.min(1.5, (cfg().r || 1) * (rate || 1));
+        var text = say_(txt), chunks = [], cur = '';
+        /* split only at sentence ends followed by a space, so 99.6 or 4.5 never break; keep each piece under ~11 seconds */
+        text.split(/([.!?]+)\s+/).reduce(function (acc, x, i, arr) { if (i % 2 === 0) acc.push(x + (arr[i + 1] || '')); return acc; }, [])
+          .map(function (x) { return x.trim(); }).filter(Boolean)
+          .forEach(function (sn) { if (cur && (cur + ' ' + sn).length > 190) { chunks.push(cur); cur = sn; } else cur = cur ? cur + ' ' + sn : sn; });
+        if (cur) chunks.push(cur);
+        if (!chunks.length) return;
+        var my = sayId; speaking = true; started = false; queue = chunks.length; duck(true);
+        speakUntil = Date.now() + 9000 + (text.split(/\s+/).length / (2.1 * r0)) * 1000;
+        /* online voices can take a few seconds to start: only give up if nothing has started after 9 seconds */
+        setTimeout(function () { if (my === sayId && !started && !pausedAt && !(synth.speaking || synth.pending)) { speaking = false; queue = 0; duck(false); } }, 9000);
         setTimeout(function () {
-          parts.forEach(function (sn, i) {
+          if (my !== sayId) return;
+          chunks.forEach(function (sn) {
             var u = new SpeechSynthesisUtterance(sn); if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
-            var ex = /!$/.test(sn), q = /\?$/.test(sn);
-            u.rate = Math.min(1.5, r0); u.pitch = ex ? 1.06 : q ? 1.04 : 1;
-            u.volume = 1; u.onstart = function () { started = true; };
-            u.onend = u.onerror = function () { if (--queue <= 0) { speaking = false; duck(false); } };
+            u.rate = r0; u.pitch = 1; u.volume = 1;
+            u.onstart = function () { if (my === sayId) started = true; };
+            u.onend = u.onerror = function () { if (my !== sayId) return; if (--queue <= 0) { speaking = false; duck(false); } };
             try { synth.speak(u); } catch (e) { queue--; }
           });
-        }, 120);
+        }, 150);
       },
       cancel: function () { cancelSpeech(); duck(false); },
-      pause: function (p) { if (synth) try { p ? synth.pause() : synth.resume(); } catch (e) {} if (ctx) { p ? ctx.suspend() : ctx.resume(); } },
+      pause: function (p) { if (p) pausedAt = Date.now(); else if (pausedAt) { speakUntil += Date.now() - pausedAt; pausedAt = 0; } if (synth) try { p ? synth.pause() : synth.resume(); } catch (e) {} if (ctx) { p ? ctx.suspend() : ctx.resume(); } },
       done: function (api) {
         if (!isOn() || !synth) return Promise.resolve();
-        var n = 0; return (function loop() { if (!speaking || n++ > 90) return Promise.resolve(); return api.wait(200).then(loop); })();
+        /* wait until the narration has really finished, however long it is (no fixed 18-second cut-off) */
+        return (function loop() { var busy = speaking || (started && (synth.speaking || synth.pending)); if (!busy || (!pausedAt && Date.now() > speakUntil)) return Promise.resolve(); return api.wait(200).then(loop); })();
       }
     };
   })();

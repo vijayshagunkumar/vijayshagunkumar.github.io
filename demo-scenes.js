@@ -504,7 +504,7 @@
             .then(function () { a.$('[data-k=wsmod]').classList.remove('open'); return a.wait(300); });
         } },
       { t: 'Luna teaches it house by house', d: 'Big sums are broken into tiny steps: the ones house, the carry backpack, then tens, hundreds and thousands.', ms: 17000,
-        n: "Then Luna teaches it, house by house! Ones house, the carry backpack, tens, hundreds and thousands. Big sums feel easy. Bahut badhiya, great job!",
+        n: "Then Luna teaches it, house by house! Ones house, the carry backpack, tens, hundreds and thousands. Big sums feel easy. Great job!",
         run: function (a) {
           var mis = a.$('[data-k=mis]'), say = a.$('[data-k=say]');
           mis.classList.add('open'); setNums(a, 2768, 1457); say.textContent = 'Let’s add the numbers one house at a time.';
