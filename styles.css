@@ -192,5 +192,6 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .gth[aria-pressed="true"]{opacity:1;border-color:#f5b041;box-shadow:0 0 0 1px #f5b041}
 .gth:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
 .pic.cf{background:linear-gradient(135deg,#f5b041,#0d9488)}
+.pic.ob{background:linear-gradient(135deg,#0d9488,#0ea5e9)}
 .pnote{margin:10px 0 0;font-size:12.5px;color:var(--t3)}
 @media (max-width:900px){.pr.big.rev{grid-template-columns:1fr}.pr.big.rev .shotw{order:0;border-left:0}.gths{grid-template-columns:repeat(3,minmax(0,1fr))}.gth:nth-child(n+4){display:none}}

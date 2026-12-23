@@ -142,9 +142,11 @@
       /* Job Radar: hopeful, forward-moving piano pulse (I-V-vi-IV) */
       career: [[261.63, 329.63, 392], [196, 246.94, 293.66], [220, 261.63, 329.63], [174.61, 220, 261.63]],
       /* Carafe: late-evening restaurant lounge, jazz seventh chords with walking bass and brushes */
-      lounge: [[293.66, 349.23, 440, 523.25], [196, 246.94, 349.23, 440], [261.63, 329.63, 392, 493.88], [220, 277.18, 329.63, 392]]
+      lounge: [[293.66, 349.23, 440, 523.25], [196, 246.94, 349.23, 440], [261.63, 329.63, 392, 493.88], [220, 277.18, 329.63, 392]],
+      /* Saarthi Yoga: soft bells and flute-like notes on the raga Bhupali scale (Sa Re Ga Pa Dha) */
+      yoga: [[261.63, 392, 523.25], [261.63, 329.63, 440], [220, 329.63, 440], [196, 293.66, 392]]
     };
-    var CYCLE = { calm: 4000, tech: 4000, kids: 2400, career: 2400, lounge: 3200 };
+    var CYCLE = { calm: 4000, tech: 4000, kids: 2400, career: 2400, lounge: 3200, yoga: 6000 };
     var hatBus = null, BASS = [[1, 1.26, 1.5, 1.68], [1, 1.26, 1.5, 1.12], [1, 1.12, 1.26, 1.5], [1, 1.5, 1.26, 1.06]], noiseBuf = null;
     function brush(t, vol) {
       if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate); var d = noiseBuf.getChannelData(0); for (var q = 0; q < d.length; q++) d[q] = Math.random() * 2 - 1; }
@@ -171,6 +173,11 @@
         for (j = 0; j < 4; j++) tone(c[0] / 2 * bs[j], t + j * b, b * 0.9, 'triangle', 0.075);
         for (j = 0; j < 4; j++) { brush(t + j * b, j % 2 ? 0.035 : 0.018); brush(t + j * b + sw, 0.012); }
         if (step % 2) tone(c[3] * 2, t + 2 * b + sw, 0.7, 'sine', 0.018);
+      } else if (style === 'yoga') {            /* slow pads, a gentle rising harp and one singing phrase */
+        c.forEach(function (f) { pad(f, t, 7.4, 0.034); });
+        var BH = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880], PH = [[2, 3, 4, 5], [5, 4, 3, 2], [3, 5, 6, 7], [7, 6, 5, 4]][step % 4];
+        for (j = 0; j < 6; j++) tone(c[j % 3] * (j > 2 ? 2 : 1), t + j * 0.42, 2.6, 'sine', 0.03);
+        for (j = 0; j < 4; j++) { tone(BH[PH[j]] * 1, t + 2.7 + j * 0.8, 1.9, 'sine', 0.04); tone(BH[PH[j]] * 2, t + 2.7 + j * 0.8, 1.1, 'sine', 0.008); }
       } else {                                  /* kids: music-box melody over a bouncy bass */
         tone(c[0] / 2, t, 0.5, 'triangle', 0.09); tone(c[0] / 2 * 1.5, t + 1.2, 0.5, 'triangle', 0.07);
         for (j = 0; j < 8; j++) {
@@ -263,7 +270,7 @@
     if (SR) return SR;
     HOST = document.createElement('div'); HOST.id = 'dm-host'; document.body.appendChild(HOST);
     SR = HOST.attachShadow ? HOST.attachShadow({ mode: 'open' }) : HOST;
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/demo-site.css?v=1'; SR.appendChild(l);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/demo-site.css?v=2'; SR.appendChild(l);
     return SR;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', root); else root();
