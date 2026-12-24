@@ -62,8 +62,8 @@
         var i = 0, per = speed || 34;
         return new Promise(function (res, rej) {
           (function tick() {
-            if (P.paused) { P.resume = tick; return; }
             if (!P || P.token !== tok) { t.classList.remove('dm-typing'); return rej(CANCEL); }
+            if (P.paused) { P.resume = tick; return; }
             i++; set(text.slice(0, i));
             if (i >= text.length) { t.classList.remove('dm-typing'); return res(); }
             P.acc += per; paintProgress();
@@ -83,8 +83,8 @@
         var steps = 14, i = 0;
         return new Promise(function (res, rej) {
           (function tick() {
-            if (P.paused) { P.resume = tick; return; }
             if (!P || P.token !== tok) return rej(CANCEL);
+            if (P.paused) { P.resume = tick; return; }
             i++; t.textContent = f(Math.round(to * i / steps));
             if (i >= steps) return res();
             P.acc += ms / steps; paintProgress();
