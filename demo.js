@@ -270,12 +270,13 @@
     if (SR) return SR;
     HOST = document.createElement('div'); HOST.id = 'dm-host'; document.body.appendChild(HOST);
     SR = HOST.attachShadow ? HOST.attachShadow({ mode: 'open' }) : HOST;
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/demo-site.css?v=2'; SR.appendChild(l);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/demo-site.css?v=4'; SR.appendChild(l);
     return SR;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', root); else root();
   function active() { return (SR && SR.activeElement) || document.activeElement; }
-  function open(key, opener) {
+  /* mount: an element inside the page. With it, the player fills that element instead of opening as a pop-up. */
+  function open(key, opener, mount) {
     var sc = SCENES[key]; if (!sc) return;
     if (sc.outro && !sc.steps.some(function (s) { return s.outro; })) sc.steps.push(outroStep(sc));
     close(true);
@@ -296,8 +297,17 @@
       '<button type="button" class="dm-b dm-snd" data-a="sound" aria-label="Sound" title="Voice and music (M)"></button>' +
       '<button type="button" class="dm-b dm-sp" data-a="speed" aria-label="Playback speed" title="Playback speed">1×</button></div>' +
       '<p class="dm-note">Illustrative walkthrough with sample data. Nothing here is sent anywhere.</p>';
-    ov.appendChild(dlg); root().appendChild(ov); document.body.classList.add('dm-lock');
-    P = { sc: sc, ov: ov, dlg: dlg, app: $(dlg, '.dm-app'), view: $(dlg, '.dm-view'), win: $(dlg, '.dm-win'), cursor: el('div', 'dm-cur', '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 8-6 1.5L10 19z" fill="#fff" stroke="#0b1020" stroke-width="1.4" stroke-linejoin="round"/></svg><i></i>'), token: 0, idx: 0, playing: false, paused: false, speed: 1, acc: 0, opener: opener || document.activeElement, scale: 1 };
+    ov.appendChild(dlg);
+    if (mount) {
+      var css = document.createElement('link'), ready = function () { fit(); }; css.rel = 'stylesheet'; css.href = '/demo-site.css?v=4'; css.onload = ready;
+      var box0 = mount.attachShadow({ mode: 'open' }); box0.appendChild(css); box0.appendChild(ov);
+      ov.className = 'dm-ov dm-in'; dlg.setAttribute('role', 'group'); dlg.removeAttribute('aria-modal');
+      if (mount.requestFullscreen) {
+        var fs = el('button', 'dm-b dm-fs', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'); fs.type = 'button'; fs.title = 'Full screen'; fs.setAttribute('aria-label', 'Full screen');
+        fs.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else mount.requestFullscreen().catch(function () {}); }); $(dlg, '.dm-ctl').appendChild(fs);
+      }
+    } else { root().appendChild(ov); document.body.classList.add('dm-lock'); }
+    P = { sc: sc, ov: ov, dlg: dlg, app: $(dlg, '.dm-app'), view: $(dlg, '.dm-view'), win: $(dlg, '.dm-win'), cursor: el('div', 'dm-cur', '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3l14 8-6 1.5L10 19z" fill="#fff" stroke="#0b1020" stroke-width="1.4" stroke-linejoin="round"/></svg><i></i>'), token: 0, idx: 0, playing: false, paused: false, speed: 1, acc: 0, opener: opener || document.activeElement, scale: 1, mount: mount || null };
     P.cl = $(dlg, '.dm-cl'); P.cl.appendChild(P.cursor);
     /* step chips */
     var box = $(dlg, '.dm-steps');
@@ -321,13 +331,19 @@
     P.ro = window.ResizeObserver ? new ResizeObserver(fit) : null; if (P.ro) P.ro.observe($(dlg, '.dm-stagewrap'));
     window.addEventListener('resize', fit);
     fit();
-    dlg.focus();
+    if (mount) $(dlg, '.dm-play').focus({ preventScroll: true }); else dlg.focus();
     jump(0, !REDUCED);
   }
   function fit() {
     if (!P) return;
     var w = $(P.dlg, '.dm-stagewrap').clientWidth, W = P.sc.w || 1000, H = P.sc.h || 600;
-    var availH = Math.max(220, window.innerHeight - 230), s = Math.min(1, w / W, availH / (H + 30)); P.scale = s;
+    var availH = Math.max(220, window.innerHeight - 230), s = Math.min(1, w / W, availH / (H + 30));
+    if (P.mount) { /* beside the caption the height decides; stacked (phone, full screen) the width does */
+      var wrap = $(P.dlg, '.dm-stagewrap'), side = getComputedStyle(P.dlg).getPropertyValue('--side').trim() === '1', full = document.fullscreenElement === P.mount;
+      s = side ? Math.min((P.mount.clientHeight - 28) / H, P.mount.clientWidth * .56 / W) : full ? Math.min(w / W, (P.mount.clientHeight - 226) / H) : w / W;
+      wrap.style.minHeight = side ? '' : (H * s) + 'px';
+    }
+    P.scale = s;
     P.app.style.width = W + 'px'; P.app.style.height = H + 'px'; P.app.style.transform = 'scale(' + s + ')';
     P.cl.style.width = W + 'px'; P.cl.style.height = H + 'px'; P.cl.style.transform = 'scale(' + s + ')';
     P.view.style.width = (W * s) + 'px'; P.view.style.height = (H * s) + 'px';
@@ -337,11 +353,17 @@
     if (!P) return;
     AU.stop(); P.token++; P.paused = false; if (P.resume) { var r = P.resume; P.resume = null; try { r(); } catch (e) {} }
     document.removeEventListener('keydown', P.kd, true); window.removeEventListener('resize', fit); if (P.ro) P.ro.disconnect();
-    P.ov.remove(); document.body.classList.remove('dm-lock');
+    var m = P.mount; P.ov.remove(); document.body.classList.remove('dm-lock');
+    if (m) { if (document.fullscreenElement === m) document.exitFullscreen(); m.dispatchEvent(new CustomEvent('dm-close')); }
     var o = P.opener; P = null; if (!silent && o && o.focus) o.focus();
   }
   function keys(e) {
     if (!P) return;
+    if (P.mount) { /* inside the page: only react to keys pressed in the player, and leave Tab alone */
+      if (e.composedPath().indexOf(P.mount) < 0) return;
+      if (e.key === 'Tab') return;
+      if (/^(Arrow|Escape)/.test(e.key)) e.stopPropagation();
+    }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); return; }
     if (e.key === 'Tab') {
       var f = $$(P.dlg, 'button,a[href]').filter(function (x) { return !x.disabled; });
