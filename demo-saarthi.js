@@ -3,7 +3,7 @@
   'use strict';
   var D = window.__slDemo; if (!D) return;
   var A = '/assets/saarthi-ov-', K = 1000 / 1180, V = '?v=2';
-  var ALL = ['home2', 'home4', 'theme-lotus', 'theme-surya', 'theme-ganga', 'theme-tapovan', 'theme-chandra', 'asanas', 'who-kavya', 'who-anaya', 'who-arjun', 'who-rishi', 'langs', 'hi', 'mr', 'ta', 'te', 'ask1', 'ask2', 'ask3', 'talk1', 'talk3', 'talk4', 'builder1', 'builder2', 'journey1', 'journey2', 'films', 'breath', 'life', 'watch', 'reviews', 'classes'];
+  var ALL = ['feel', 'meditate', 'wellbeing', 'home2', 'home4', 'theme-lotus', 'theme-surya', 'theme-ganga', 'theme-tapovan', 'theme-chandra', 'asanas', 'who-kavya', 'who-anaya', 'who-arjun', 'who-rishi', 'langs', 'hi', 'mr', 'ta', 'te', 'ask1', 'ask2', 'ask3', 'talk1', 'talk3', 'talk4', 'builder1', 'builder2', 'journey1', 'journey2', 'films', 'breath', 'life', 'watch', 'reviews', 'classes'];
 
   /* crossfade to a screen; positions below are in the page's own 1180 px coordinates */
   function show(a, n, mv) {
@@ -85,6 +85,9 @@
       { t: 'Watch and breathe', d: 'Eight recorded asana videos, and a pranayama timer that breathes with you.', ms: 7000,
         n: 'Prefer to watch first? Eight short videos show an asana from start to finish. And a pranayama timer breathes with you, in four patterns.',
         run: function (a) { clear(a); return show(a, 'films', 'zoom').then(function () { return a.wait(2900); }).then(function () { return show(a, 'breath', 'zoom'); }).then(function () { return a.wait(3000); }); } },
+      { t: 'Calm in three minutes', d: 'Guided meditation in English and Hindi, and a small practice for how you feel today.', ms: 11500,
+        n: 'And if today is hard, just say how you feel. Stressed? It suggests a three minute reset. There are four guided meditations, with a soft voice and music, and ten wellbeing guides that also tell you when to see a doctor.',
+        run: function (a) { clear(a); return show(a, 'feel').then(function () { return a.wait(1800); }).then(function () { return tap(a, 740, 229); }).then(function () { return show(a, 'meditate', 'zoom'); }).then(function () { return a.wait(4200); }).then(function () { return show(a, 'wellbeing'); }).then(function () { return a.wait(2600); }); } },
       { t: 'The story of yoga', d: 'An illustrated film in eleven scenes, narrated in English and Hindi.', ms: 12000,
         n: 'There is also a three minute illustrated film on the history of yoga, in eleven scenes, narrated in English and in Hindi. It begins with a small seal from the Indus valley, and travels through the Vedas and the Bhagavad Gita to the present day.',
         run: function (a) { clear(a); return show(a, 'clip:film').then(function () { return a.wait(11000); }); } },
