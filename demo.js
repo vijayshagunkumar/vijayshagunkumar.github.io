@@ -291,7 +291,7 @@
     dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', sc.title + ' overview'); dlg.tabIndex = -1;
     dlg.innerHTML =
       '<div class="dm-h"><div class="dm-t"><strong>' + sc.title + '</strong><span>Overview · sample data</span></div>' +
-      '<a class="dm-real" href="' + sc.url + '" target="_blank" rel="noopener noreferrer">Open the real product ↗</a>' +
+      (sc.url ? '<a class="dm-real" href="' + sc.url + '" target="_blank" rel="noopener noreferrer">Open the real product ↗</a>' : '') +
       '<button type="button" class="dm-x" aria-label="Close overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>' +
       '<div class="dm-stagewrap"><div class="dm-stage"><div class="dm-win"><div class="dm-bar"><i></i><i></i><i></i><span class="dm-url">' + sc.host + '</span></div><div class="dm-view"><div class="dm-app"></div><div class="dm-cl"></div></div></div></div></div>' +
       '<div class="dm-cap" aria-live="polite"><b class="dm-ct"></b><span class="dm-cx"></span></div>' +

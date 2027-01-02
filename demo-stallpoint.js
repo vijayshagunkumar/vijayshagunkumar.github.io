@@ -2,8 +2,8 @@
 (function () {
   'use strict';
   var D = window.__slDemo; if (!D) return;
-  var A = '/assets/stallpoint-ov-', K = 1000 / 1270, V = '?v=1';
-  var ALL = ['home', 'dash', 'ticket', 'replay0', 'replay1', 'replay2', 'replay3', 'ask1', 'ask2', 'ask3', 'explain', 'graph', 'pat', 'pat2', 'route', 'whatif', 'act', 'com0', 'com1', 'com2', 'reports', 'conn', 'allow'];
+  var A = '/assets/stallpoint-ov-', K = 1000 / 1270, V = '?v=2';
+  var ALL = ['home', 'live', 'causes', 'act2', 'follow', 'dash', 'ticket', 'replay0', 'replay1', 'replay2', 'replay3', 'ask1', 'ask2', 'ask3', 'explain', 'graph', 'pat', 'pat2', 'route', 'whatif', 'act', 'com0', 'com1', 'com2', 'reports', 'conn', 'allow'];
   /* crossfade to a screen; positions below are in the page's own 1270 px coordinates */
   function show(a, n, mv) {
     var st = a.$('.sy-st'), old = a.$$('.sy-st .sy-im'), el = document.createElement('img'); el.alt = ''; el.src = A + n + '.jpg' + V;
@@ -28,6 +28,9 @@
       { t: 'See where work gets stuck', d: 'Support works in ServiceNow, developers work in Jira. Stallpoint shows the whole path.', ms: 11000,
         n: 'This is Stallpoint. Support teams record a problem in one system, and developers fix it in another. When a ticket is late, nobody sees the whole path. Stallpoint does.',
         run: run(['show', 'home', 'zoom'], 6500, ['go', 1030, 200], 1400) },
+      { t: 'The whole picture at a glance', d: 'Ten short views with live numbers, and one ticket as a moving graph.', ms: 9500,
+        n: 'The dashboard opens with a living picture. Each circle is a team, a ticket or a person, and the bright dot shows one ticket on its way through eight teams. Below it are the four numbers that matter.',
+        run: run(['show', 'live'], ['go', 838, 290], 3200, ['go', 900, 480], 3000) },
       { t: 'Start with what needs attention', d: 'Tickets that are stuck, came back, or have no defect number come first.', ms: 9500,
         n: 'The dashboard starts with the tickets that need attention. All the data here belongs to an invented company. This first ticket has been open for 34 days. Let us open it.',
         run: run(['show', 'dash'], 1500, ['go', 1190, 440], 3600, ['tap', 357, 444], 500) },
@@ -52,12 +55,18 @@
       { t: 'Find the detours', d: 'Red lines are work that one development team passed to another.', ms: 9000,
         n: 'One ticket is a story. Forty tickets are a pattern. Here is how work moves between teams. Show only the detours, and you see where it goes in circles.',
         run: run(['show', 'pat'], 3200, ['tap', 437, 254], ['show', 'pat2'], ['go', 735, 370], 3000) },
+      { t: 'The causes that come back', d: 'Which component breaks again and again, and who really fixes it.', ms: 8500,
+        n: 'It also counts repeated causes. Here, one component caused eight incidents, and all eight went to the wrong team first.',
+        run: run(['show', 'causes'], ['go', 1085, 255], 5200) },
       { t: 'Send it to the right team first', d: 'Based on who fixed similar problems before.', ms: 9500,
         n: 'For an open ticket, it suggests the right team. Customer Hub fixed all six earlier problems of this kind. All six went to another team first, and typically lost more than eight days.',
         run: run(['show', 'route'], ['go', 774, 384], 6200) },
       { t: 'Know what a change is worth', d: 'Past tickets are calculated again, as if you had worked differently.', ms: 8500,
         n: 'And before you ask anyone to change, see what it would save. In this sample, sending work to the right team first cuts a typical ticket from 15 days to 13.',
         run: run(['show', 'route'], ['tap', 598, 122], ['show', 'whatif'], ['go', 804, 368], 4600) },
+      { t: 'Bring people together', d: 'Book a follow-up from the ticket, in Google Calendar or Outlook.', ms: 9000,
+        n: 'Need to talk about it? Book a follow-up right from the ticket. The text is filled in, and with your calendar connected you see when you are free.',
+        run: run(['show', 'act2'], ['tap', 907, 160], ['show', 'follow'], ['go', 560, 400], 2400, ['go', 716, 556], 1600) },
       { t: 'A person always approves', d: 'The agent drafts. Nothing reaches Jira until someone has read it.', ms: 10500,
         n: 'The agent never changes a ticket. It can write the first version of a comment. A person reads it, ticks the box, and only then can it be posted to Jira.',
         run: run(['show', 'act'], ['tap', 956, 276], ['show', 'com0'], ['tap', 623, 229], ['show', 'com1'], 2000, ['tap', 423, 544], ['show', 'com2'], ['go', 809, 617], 1800) },
