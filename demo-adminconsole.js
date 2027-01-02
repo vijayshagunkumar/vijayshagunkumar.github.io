@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var D = window.__slDemo; if (!D) return;
-  var A = '/assets/adminconsole-', V = '?v=1', ALL = ["app", "architecture", "ask", "code", "features", "health", "home", "renewals", "signin", "todo", "updates"];
+  var A = '/assets/adminconsole-', V = '?v=2', ALL = ["app", "architecture", "ask", "code", "features", "health", "home", "renewals", "signin", "todo", "updates"];
   function show(a, n, mv) {
     var st = a.$('.sy-st'), old = a.$$('.sy-st .sy-im'), el = document.createElement('img'); el.alt = ''; el.src = A + n + '.jpg' + V;
     el.className = 'sy-im' + (mv ? ' ' + mv : ''); st.appendChild(el);

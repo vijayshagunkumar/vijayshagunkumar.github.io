@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var D = window.__slDemo; if (!D) return;
-  var A = '/assets/nivric-', V = '?v=1', ALL = ["approve", "ask", "cleanup", "connect", "copies", "history", "home", "mail", "organise", "phone", "review", "trips"];
+  var A = '/assets/nivric-', V = '?v=2', ALL = ["android", "ask", "cleanup", "connect", "copies", "history", "home", "mail", "organise", "phone", "review", "trips", "wholephone"];
   function show(a, n, mv) {
     var st = a.$('.sy-st'), old = a.$$('.sy-st .sy-im'), el = document.createElement('img'); el.alt = ''; el.src = A + n + '.jpg' + V;
     el.className = 'sy-im' + (mv ? ' ' + mv : ''); st.appendChild(el);
@@ -35,12 +35,15 @@
       { t: "Make room on the phone", d: "Photos saved twice, heavy videos and old screenshots.", ms: 6825,
         n: "On a phone, it finds photos that were saved twice, heavy videos, and old screenshots.",
         run: run(["show", "phone"], 3600, 2705) },
+      { t: "An app for Android", d: "It checks the whole phone, also with the screen off.", ms: 11565,
+        n: "For Android there is an app. It checks the whole phone in the background, also when you lock it, and sends a message when it is done.",
+        run: run(["show", "android"], 3800, 7245) },
       { t: "Connect it safely", d: "Scan a code, then compare the number on both screens.", ms: 9195,
         n: "To connect a phone, scan a code and compare the number. Only if both screens show the same one, say yes.",
         run: run(["show", "connect"], 2600, ["tap", 414, 345], 900, 4265) },
       { t: "Approve on the PC, done on the phone", d: "One of each copy stays.", ms: 7615,
         n: "Then the computer shows what the phone found. You approve here, and the phone does the work.",
-        run: run(["show", "approve"], 2200, ["tap", 874, 572], 900, 3085) },
+        run: run(["show", "wholephone"], 2200, ["tap", 867, 572], 900, 3085) },
       { t: "Copies, compared byte by byte", d: "You can choose which one stays.", ms: 9195,
         n: "A copy is a copy only if every single byte is the same. One always stays, and you can choose which.",
         run: run(["show", "copies"], 2000, ["go", 438, 234], 1000, ["go", 872, 312], 800, 3575) },
